@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chord Lab guitarra</title>
-<meta name="claude:search" content="Método y app de guitarra para el celular con una guitarra en 3D. Rutina diaria, ruta de principiante a pro, sección de arpegios con camino de notas que espera al alumno, acordes de canciones de YouTube al compás del video, acordes en un mástil 3D, 89 géneros con progresiones, compositor, cancionero, oído, ritmo, afinador y registro completo del progreso. Estilo laca verde y madera oscura. También: guitar trainer, fingerpicking, chord finder.">
+<meta name="claude:search" content="Método y app de guitarra para el celular con una guitarra en 3D. Rutina diaria, ruta de principiante a pro, sección de arpegios con camino de notas que espera al alumno, progresiones por sentimiento (triste, nostálgico, alegre, ambiguo), acordes de canciones de YouTube al compás del video, acordes en un mástil 3D, 89 géneros con progresiones, compositor, cancionero, oído, ritmo, afinador y registro completo del progreso. Estilo laca verde y madera oscura. También: guitar trainer, fingerpicking, chord finder.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -131,6 +131,7 @@ input[type=range]{accent-color:var(--neon);width:100%;height:44px;margin:0}
 #plCards.many{display:flex;overflow-x:auto;scrollbar-width:none}#plCards.many .pc{flex:0 0 84px}
 #crOpen{background:linear-gradient(#063623,var(--lcd));color:var(--neon)}#crOpen span{color:#8dedc3}
 .fam{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:6px}.fam button{height:auto;min-height:52px;padding:8px 12px;text-align:left;background:var(--pan);line-height:1.15;font-weight:600;font-size:17px;letter-spacing:-.03em}.fam small{display:block;font-weight:500;font-size:14px;color:var(--dim)}
+.fes{display:flex;flex-wrap:wrap;gap:8px}.fes button{display:flex;align-items:center;gap:8px;padding:0 15px 0 10px;height:46px;border-radius:23px;font-size:17px}.orb{flex:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fffc,var(--h) 42%,color-mix(in srgb,var(--h) 45%,#000));box-shadow:0 0 14px -2px var(--h)}
 #q{width:100%;background:var(--pan);border:0;border-radius:12px;height:48px;padding:0 14px;font-size:16px;margin-bottom:12px}
 </style>
 <div id="gl" hidden></div><div id="cr" hidden></div>
@@ -576,8 +577,8 @@ const IDEAS=[
 {t:'Playa',d:'Bossa suave, dedos relajados',k:2,bpm:112,pat:5,c:[[0,'6/9'],[2,'9'],[2,'m9'],[7,'7b9']]},
 {t:'Primeros cuatro',d:'Empieza por aquí: fáciles y bonitos',k:7,bpm:66,pat:0,c:[[0,''],[9,'m7'],[5,'add9'],[7,'sus4']]}];
 const chOf=(i,k)=>i.fixed?i.fixed:i.c.map(([d,q,b])=>({r:mod(k+d),q,sp:spell(k,d,i.min),b:b==null?null:mod(k+b)}));
-function drawIdeas(){$('ideaList').innerHTML=`<button class="idea" id="crOpen" data-cr="1" style="margin-top:8px;padding:18px 16px"><b style="font-size:32px">Compón una canción</b><span></span><span style="grid-column:1/-1;font-size:15px">Escoge entre ${GEN.length} géneros y te recomiendo acordes para la estrofa, el coro y el puente.</span></button><h1 style="font-size:32px;margin:22px 0 4px">Biblioteca</h1><p class="dim" style="margin-bottom:12px">${TOTAL.toLocaleString('es-CO')} progresiones. Escoge un género, toca una y practica encima.</p><input id="q" type="search" placeholder="Buscar género" aria-label="Buscar género" autocomplete="off"><div id="lib">${libHTML()}</div>`;$('q').oninput=e=>$('lib').innerHTML=libHTML(e.target.value)}
-hz('ideaList',b=>b.dataset.cr?crOpen():b.dataset.g!=null?(openGL(+b.dataset.g),scrollTo(0,0)):openPl(IDEAS[b.dataset.i]));
+function drawIdeas(){$('ideaList').innerHTML=`<button class="idea" id="crOpen" data-cr="1" style="margin-top:8px;padding:18px 16px"><b style="font-size:32px">Compón una canción</b><span></span><span style="grid-column:1/-1;font-size:15px">Escoge entre ${GEN.length} géneros y te recomiendo acordes para la estrofa, el coro y el puente.</span></button>${feHTML()}<h1 style="font-size:32px;margin:22px 0 4px">Biblioteca</h1><p class="dim" style="margin-bottom:12px">${TOTAL.toLocaleString('es-CO')} progresiones. Escoge un género, toca una y practica encima.</p><input id="q" type="search" placeholder="Buscar género" aria-label="Buscar género" autocomplete="off"><div id="lib">${libHTML()}</div>`;$('q').oninput=e=>$('lib').innerHTML=libHTML(e.target.value)}
+hz('ideaList',b=>b.dataset.f!=null?feOpen(+b.dataset.f):b.dataset.cr?crOpen():b.dataset.g!=null?(openGL(+b.dataset.g),scrollTo(0,0)):openPl(IDEAS[b.dataset.i]));
 let P=null;
 function openPl(i){stop();P={i,k:i.k||0,bpm:i.bpm,pat:i.pat,at:0,mute:false,click:false};P.ch=chOf(i,P.k);P.vs=i.vs||path(P.ch);$('ideaList').hidden=true;$('cr').hidden=true;$('gl').hidden=true;$('pl').hidden=false;plG();drawPl();scrollTo(0,0)}
 function drawPl(){const i=P.i;$('plT').textContent=i.t;$('plWhy').textContent=i.c?whyP(i.c,i.min):'';$('plKey').hidden=!!i.fixed;$('plKey').innerHTML=MX.map((m,k)=>`<option value="${k}" ${k===P.k?'selected':''}>${pretty(nn(m))}${i.min?'m':''}</option>`).join('');
@@ -805,44 +806,47 @@ let CR=null;const gen=()=>GEN[CR.g],abs=c=>({r:mod(CR.k+c.d),q:c.q,b:null,sp:spe
 const prog=p=>p.c.map(([d,o])=>({d,o,q:color(d,o,CR.lv,CR.mn)}));
 const SI=['E','P','C','B'],first=p=>p.c[0][0],last_=p=>p.c[p.c.length-1][0];
 // qué progresión sirve para cada sección: el coro abre, el pre empuja, el puente gira
-function rank(sec){const l=gen().P.filter(p=>p.mn===CR.mn&&p.c.length<=8),v=CR.s.E&&CR.s.E[0].d,rich=p=>p.c.reduce((a,x)=>a+Q[x[1]][0].length,0)/p.c.length;
+function rank(sec){const l=pool(gen(),CR.mn).filter(p=>p.c.length<=8),v=CR.s.E&&CR.s.E[0].d,rich=p=>p.c.reduce((a,x)=>a+Q[x[1]][0].length,0)/p.c.length;
   if(sec==='E')return l;const LIFT={8:3,5:3,3:2,10:1},TURN={5:3,1:3,7:2,2:2},PUSH={7:3,10:3,1:2,5:1,2:1};
   const sc=p=>sec==='C'?(LIFT[first(p)]||0)*3+rich(p)*.6-(first(p)===v?3:0):sec==='P'?(PUSH[last_(p)]||0)*3+(first(p)===v?-2:0)-(p.c.length>4?2:0):(TURN[first(p)]||0)*3+(PUSH[last_(p)]||0)*2-(first(p)===v?3:0);
   return[...l].sort((a,b)=>sc(b)-sc(a))}
 function roll(sec,to){const l=rank(sec);CR.n[sec]=to!=null?to%l.length:((CR.n[sec]??-1)+1)%l.length;const p=l[CR.n[sec]];CR.s[sec]=prog(p);CR.t[sec]=p.n}
-const cnt=(g,m)=>g.P.filter(p=>p.mn===m).length;
-function fresh(g,mn){CR.g=g;CR.gn=GEN[g].n;CR.mn=mn??(cnt(GEN[g],1)>=cnt(GEN[g],0)?1:0);CR.n={};CR.s={};CR.t={};for(const x of SI)roll(x,Math.random()*(x==='E'?cnt(GEN[g],CR.mn):4)|0);CR.c='E';CR.i=0;CR.h=[]}
+const cnt=(g,m)=>pool(g,m).length;
+function fresh(g,mn){CR.g=g;CR.gn=GEN[g].n;CR.mn=mn??(CR.fe?FE.find(f=>f.n===CR.fe).m:cnt(GEN[g],1)>=cnt(GEN[g],0)?1:0);CR.n={};CR.s={};CR.t={};for(const x of SI)roll(x,Math.random()*(x==='E'?cnt(GEN[g],CR.mn):4)|0);CR.c='E';CR.i=0;CR.h=[]}
 function crKeep(){S.set.cr2=JSON.parse(JSON.stringify({...CR,h:[]}));keep()}
 const snap=()=>{CR.h.push(JSON.stringify([CR.s,CR.t]));if(CR.h.length>30)CR.h.shift()};
 /* por qué funciona: según a dónde llega el acorde */
 function why(d,q,mn){const m=/^m(?!aj)/.test(q),x=/^(7|9|13)/.test(q)&&q!=='7sus4';if(d===0)return m&&!mn?'La casa, pero de noche':x&&!mn?'Casa inquieta, empuja al 4':!mn||m?'Vuelve a casa':'Final con luz, sabor flamenco';
   const T=mn?{1:'Drama, media escalera antes de casa',2:'Tensión elegante',3:'Sale el sol un momento',5:m?'Más hondo':'Groove, luz dentro de lo triste',7:m?'Se queda flotando':'Pide volver a casa',8:m?'Oscuro de verdad':'Se abre con nostalgia',10:'Empuja hacia adelante'}:{1:'Acorde de paso, sube un peldaño',2:x?'Empuja hacia el 5':'Prepara el camino',3:'Giro de película',4:x||!m?'Empuja hacia lo triste':'Suave, de paso',5:m?'El giro que duele':'Abre el pecho',6:'Tensión de paso, muy gospel',7:m?'Se vuelve íntimo, neo soul':'Pide volver a casa',8:'Luz inesperada',9:m?'Se pone melancólico':'Empuja hacia el 2',10:'Aire de rock y libertad',11:'Tensión de paso'};
   return T[d]||'Color inesperado'}
+const feTrail=mn=>trailOf(pool(gen(),mn));
+function trailOf(l){const t={};l.forEach(p=>p.c.forEach((a,j)=>{const b=p.c[(j+1)%p.c.length],x=a[0]+(BAS(a[1])==='m'?'m':'M'),y=b[0]+'|'+b[1];(t[x]=t[x]||{})[y]=(t[x][y]||0)+1}));return t}
 const TR={};function trail(g,mn){const k=g+'.'+mn;if(TR[k])return TR[k];const t={};(g<0?GEN:[GEN[g]]).forEach(G=>G.P.forEach(p=>{if(p.mn===mn)p.c.forEach((a,j)=>{const b=p.c[(j+1)%p.c.length],x=a[0]+(BAS(a[1])==='m'?'m':'M'),y=b[0]+'|'+b[1];(t[x]=t[x]||{})[y]=(t[x][y]||0)+1})}));return TR[k]=t}
 function next(c){const mn=CR.mn,w={},add=(d,o,n)=>{const q=color(d,o,CR.lv,mn),k=d+'|'+q;if(d===c.d&&BAS(q)===BAS(c.q))return;w[k]=(w[k]||0)+n};
-  const mm_=BAS(c.q)==='m'?'m':'M';for(const[t,n]of[[trail(CR.g,mn),12],[trail(-1,mn),1]])for(const k in t[c.d+mm_]||{}){const[d,o]=k.split('|');add(+d,o,t[c.d+mm_][k]*n)}
-  if(Object.keys(w).length<5)for(const p of gen().P)if(p.mn===mn)p.c.forEach(x=>add(x[0],x[1],.1));
+  const mm_=BAS(c.q)==='m'?'m':'M';for(const[t,n]of CR.fe?[[feTrail(mn),20],[trail(CR.g,mn),1]]:[[trail(CR.g,mn),12],[trail(-1,mn),1]])for(const k in t[c.d+mm_]||{}){const[d,o]=k.split('|');add(+d,o,t[c.d+mm_][k]*n)}
+  if(Object.keys(w).length<5)for(const p of CR.fe?pool(gen(),mn):gen().P)if(p.mn===mn)p.c.forEach(x=>add(x[0],x[1],.1));
   const u={};return Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([k])=>{const[d,q]=k.split('|');return{d:+d,q,o:q}}).filter(x=>{const k=x.d+BAS(x.q);return u[k]?false:u[k]=1}).slice(0,5)}
 function swap(c){const mn=CR.mn,q=c.q,m=/^m(?!aj)/.test(q),x=/^(7|9|13)/.test(q),o=[],p=(d,q2,t)=>{d=mod(d);if((d!==c.d||q2!==q)&&!o.some(y=>y.d===d&&y.q===q2))o.push({d,q:q2,o:q2,t})};
   if(x){p(c.d,'7sus4','Más suave, sin tanta urgencia');p(c.d,'7b9','Más drama');p(c.d,'13','Más elegante');p(c.d+6,'7','Sustituto de jazz: mismo destino, otra puerta')}
   else if(m){p(c.d,'m9','Más nocturno');p(c.d,'madd9','Más nostálgico');p(c.d+3,'maj7','Su hermano mayor: misma familia, más luz');p(c.d,'7','Cámbialo a empuje, pide ir a otro lado')}
   else{p(c.d,'maj7','Más enamorado');p(c.d,'add9','Más brillo');p(c.d,'sus2','Más abierto, menos definido');p(c.d-3,'m7','Su hermano menor: misma familia, más íntimo');if(!mn&&c.d===5)p(c.d,'m6','Prestado de lo triste: rompe el alma')}
   return o.slice(0,5)}
-function crOpen(){if(!CR){CR={g:0,k:9,lv:1,mn:1,h:[],n:{},s:{},t:{},c:'E',i:0};const o=S.set.cr2;if(o&&o.s&&GEN[o.g]&&GEN[o.g].n===o.gn&&SI.every(x=>Array.isArray(o.s[x])&&o.s[x].length))Object.assign(CR,o,{h:[]});else fresh(0)}$('ideaList').hidden=true;$('gl').hidden=true;$('pl').hidden=true;$('cr').hidden=false;crDraw();scrollTo(0,0)}
+function crOpen(){if(!CR){CR={g:0,k:9,lv:1,mn:1,h:[],n:{},s:{},t:{},c:'E',i:0};const o=S.set.cr2;if(o&&o.s&&GEN[o.g]&&GEN[o.g].n===o.gn&&SI.every(x=>Array.isArray(o.s[x])&&o.s[x].length))Object.assign(CR,o,{h:[],fe:FE.some(f=>f.n===o.fe)?o.fe:null});else fresh(0)}$('ideaList').hidden=true;$('gl').hidden=true;$('pl').hidden=true;$('cr').hidden=false;crDraw();scrollTo(0,0)}
 let NX=[],SW=[];
 function crDraw(){const g=gen(),l=CR.s[CR.c];CR.i=Math.min(CR.i,l.length-1);const ch=l.map(abs),vs=path(ch),c=l[CR.i],A_=ch[CR.i];NX=next(c);SW=swap(c);
   $('cr').innerHTML=`<div class="row"><button data-a="back">Volver</button><h2 class="g" style="font-size:26px">Compón</h2><button data-a="undo" ${CR.h.length?'':'disabled style="opacity:.4"'}>Deshacer</button></div>
   <div class="row" style="margin:10px 0 8px"><select class="sel g" id="crG" aria-label="Género">${FAMS.map(f=>`<optgroup label="${f}">${GEN.map((x,i)=>x.f===f?`<option value="${i}" ${i===CR.g?'selected':''}>${esc(x.n)}</option>`:'').join('')}</optgroup>`).join('')}</select><select class="sel" id="crK" aria-label="Tono">${MX.map((m,i)=>`<option value="${i}" ${i===CR.k?'selected':''}>${esc(show({r:i,q:CR.mn?'m':'',b:null}))}</option>`).join('')}</select></div>
-  <div class="row" style="margin-bottom:8px">${['Fáciles','Del género','Con color'].map((t,i)=>`<button class="g" data-lv="${i}" style="padding:0;${i===CR.lv?'background:var(--ink);color:#0b0d0c;font-weight:700':''}">${t}</button>`).join('')}</div>
+  <select class="sel" id="crF" aria-label="Sentimiento" style="width:100%;margin-bottom:8px"><option value="">Cualquier sentimiento</option>${FE.map(f=>`<option ${f.n===CR.fe?'selected':''}>${f.n}</option>`).join('')}</select>${CR.fe?`<p class="dim" style="margin:0 2px 10px">${FE.find(f=>f.n===CR.fe).d}</p>`:''}
+  <div class="row" style="margin-bottom:8px">${['Fáciles',CR.fe?'Original':'Del género','Con color'].map((t,i)=>`<button class="g" data-lv="${i}" style="padding:0;${i===CR.lv?'background:var(--ink);color:#0b0d0c;font-weight:700':''}">${t}</button>`).join('')}</div>
   ${cnt(g,1)>=4&&cnt(g,0)>=4?`<div class="row" style="margin-bottom:8px">${[[1,'Menor, más íntimo'],[0,'Mayor, más claro']].map(x=>`<button class="g" data-mo="${x[0]}" style="${x[0]===CR.mn?'background:var(--ink);color:#0b0d0c;font-weight:700':''}">${x[1]}</button>`).join('')}</div>`:''}
   <div class="secs">${Object.keys(SECN).map(x=>`<button data-s="${x}" class="${x===CR.c?'on':''}">${SECN[x]}</button>`).join('')}</div>
   <p class="lab" style="margin:10px 0 0">${esc(CR.t[CR.c]||'')}</p><div class="cards">${ch.map((x,i)=>`<button class="pc ${i===CR.i?'now':''}" data-i="${i}">${esc(show(x))}${mini(vs[i],undefined,x.r)}</button>`).join('')}</div>
   <div class="row"><button class="pri g" data-a="play">Tocar ${SECN[CR.c].toLowerCase()}</button><button class="g" data-a="roll">Otra idea</button><button data-a="del" ${l.length<2?'disabled style="opacity:.4"':''}>Quitar</button></div>
-  <button data-a="list" style="width:100%;margin-top:8px">Ver las ${cnt(g,CR.mn)} progresiones de ${esc(g.n)}</button><p class="dim" style="margin-top:10px">${whyP(l.map(x=>[x.d,x.q]),CR.mn)}</p>
+  <button data-a="list" style="width:100%;margin-top:8px">Ver las ${cnt(g,CR.mn)} progresiones ${CR.fe?'para esto':'de '+esc(g.n)}</button><p class="dim" style="margin-top:10px">${whyP(l.map(x=>[x.d,x.q]),CR.mn)}</p>
   <p class="lab">Después de ${esc(show(A_))} puedes poner</p>${NX.map((x,i)=>`<button class="sug" data-n="${i}"><b>${esc(show(abs(x)))}</b><span>${why(x.d,x.q,CR.mn)}</span></button>`).join('')}
   <p class="lab">O cambia ${esc(show(A_))} por</p>${SW.map((x,i)=>`<button class="sug" data-w="${i}"><b>${esc(show(abs(x)))}</b><span>${x.t}</span></button>`).join('')}
   <div class="two" style="margin-top:16px"><button data-a="all">Tocar completa</button><button data-a="learn">Aprender acordes</button><button data-a="mel">Buscar melodía</button><button class="pri" data-a="save">Guardar canción</button></div>`;
-  $('crG').onchange=e=>{fresh(+e.target.value);crKeep();crDraw();strum(path(CR.s.E.map(abs))[0])};$('crK').onchange=e=>{CR.k=+e.target.value;crKeep();crDraw()}}
+  $('crG').onchange=e=>{fresh(+e.target.value);crKeep();crDraw();strum(path(CR.s.E.map(abs))[0])};$('crK').onchange=e=>{CR.k=+e.target.value;crKeep();crDraw()};$('crF').onchange=e=>{CR.fe=e.target.value||null;fresh(CR.g);crKeep();crDraw();strum(path(CR.s.E.map(abs))[0])}}
 const ORD=['E','P','C','E','P','C','B','C'];
 $('cr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,l=CR.s[CR.c],hearC=()=>{const v=path(CR.s[CR.c].map(abs))[CR.i];strum(v)};
   if(d.s){CR.c=d.s;CR.i=0;crDraw()}
@@ -860,12 +864,12 @@ $('cr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b
    case'play':case'all':{const c=(d.a==='play'?[CR.c]:ORD).flatMap(x=>CR.s[x]).map(abs);openPl({t:d.a==='play'?SECN[CR.c]:'Canción completa',bpm:gen().b,pat:gen().pi,fixed:c,vs:path(c)});P.back=3;start();break}
    case'learn':{const u=[...new Set(ORD.flatMap(x=>CR.s[x]).map(c=>asText(abs(c))))];exDeck(['a',u]);break}
    case'mel':exEsc(['i',CR.mn?'pm':'pM',CR.k,0,gen().b]);break;
-   case'save':{const T=ORD.map(x=>(x==='P'?'Pre-coro':SECN[x])+'\n'+CR.s[x].map(c=>asText(abs(c))).join('    ')+'\nEscribe tu letra aquí').join('\n\n');const s={id:nid(),title:gen().n+' en '+asText({r:CR.k,q:CR.mn?'m':'',b:null}),text:T,cap:0,tr:0,bpm:gen().b};putSong(s);cur={...s};go('canciones');drawSong();toast('Guardada. Ahora la letra.')}}});
+   case'save':{const T=ORD.map(x=>(x==='P'?'Pre-coro':SECN[x])+'\n'+CR.s[x].map(c=>asText(abs(c))).join('    ')+'\nEscribe tu letra aquí').join('\n\n');const s={id:nid(),title:(CR.fe?CR.fe+', ':'')+gen().n+' en '+asText({r:CR.k,q:CR.mn?'m':'',b:null}),text:T,cap:0,tr:0,bpm:gen().b};putSong(s);cur={...s};go('canciones');drawSong();toast('Guardada. Ahora la letra.')}}});
 /* por qué funciona una progresión entera */
 function whyP(c,mn){if(c.length<2)return'Un solo acorde: todo depende del ritmo y de tu voz.';const l=c[c.length-1][0],f=c[0][0],dom=c.some(([d,q])=>{const i=Q[q][0];return i.includes(4)&&i.includes(10)&&(d===7||!mn)}),sens=c.some(([d,q])=>Q[q][0].some(i=>mod(d+i)===11)),o=[];
   if(l===f)o.push('Vuelve a donde empezó: es una rueda que se repite sin cansar');else if([7,10,1].includes(l))o.push('No cierra: el último acorde empuja y por eso da la vuelta sola');else if(l===0)o.push('Cierra en casa: suena a final de frase');else o.push('Queda abierta y te devuelve suave al comienzo');
   if(dom)o.push('Tiene el acorde que pide volver, por eso se siente resuelta');else if(mn&&!sens)o.push('No tiene la nota que tensa hacia casa: por eso suena moderna');return o.join('. ')+'.'}
-function pickList(){const d=$('sheet').firstElementChild,l=gen().P.filter(p=>p.mn===CR.mn);d.innerHTML=`<div class="row" style="margin-bottom:10px"><h2 class="g" style="font-size:24px">${esc(gen().n)}: ${SECN[CR.c].toLowerCase()}</h2><button data-x="1">Cerrar</button></div>`+l.map((p,i)=>`<button class="sug" data-p="${i}" style="background:var(--pan2);grid-template-columns:1fr"><span>${esc(p.n)}</span><b style="font-size:18px">${prog(p).map(c=>esc(show(abs(c)))).join('&ensp;')}</b></button>`).join('');
+function pickList(){const d=$('sheet').firstElementChild,l=pool(gen(),CR.mn);d.innerHTML=`<div class="row" style="margin-bottom:10px"><h2 class="g" style="font-size:24px">${esc(CR.fe||gen().n)}: ${SECN[CR.c].toLowerCase()}</h2><button data-x="1">Cerrar</button></div>`+l.map((p,i)=>`<button class="sug" data-p="${i}" style="background:var(--pan2);grid-template-columns:1fr"><span>${esc(p.n)}</span><b style="font-size:18px">${prog(p).map(c=>esc(show(abs(c)))).join('&ensp;')}</b></button>`).join('');
   d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)return $('sheet').hidden=true;const p=l[b.dataset.p];snap();CR.s[CR.c]=prog(p);CR.t[CR.c]=p.n;CR.i=0;crKeep();crDraw();$('sheet').hidden=true;strum(path(CR.s[CR.c].map(abs))[0])};$('sheet').hidden=false;d.scrollTop=0}
 /* biblioteca por género */
 const FAMS=[...new Set(GEN.map(g=>g.f))];let GL=null,LK=9;
@@ -875,8 +879,95 @@ function libHTML(q=''){const z=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,
 function openGL(i){GL=i;$('ideaList').hidden=true;$('pl').hidden=true;$('cr').hidden=true;$('gl').hidden=false;drawGL()}
 const glP=()=>GL===-1?FAMO:GL===-2?[IDEAS[12],...IDEAS.slice(0,12)].map(x=>({n:x.t,c:x.c,mn:x.min||0,x})):GEN[GL].P;
 const inK=(c,k,mn)=>c.map(([d,q,b])=>({r:mod(k+d),q,b:b==null?null:mod(k+b),sp:spell(k,d,mn)}));
-function drawGL(){const g=GEN[GL],P_=glP();$('gl').innerHTML=`<div class="row"><button data-a="back">Volver</button><h2 class="g" style="font-size:26px">${GL===-1?'Famosas':GL===-2?'Para empezar':esc(g.n)}</h2><select class="sel" id="glK" aria-label="Tono">${MX.map((m,i)=>`<option value="${i}" ${i===LK?'selected':''}>${pretty(nn(m))}</option>`).join('')}</select></div>${g?`<button class="pri" data-a="comp" style="width:100%;margin:10px 0">Componer en ${esc(g.n)}</button>`:'<div style="height:10px"></div>'}${P_.map((p,i)=>`<button class="idea" data-p="${i}"><b>${esc(p.n)}</b><span>${X.best['lib|'+(GL===-1?'Famosas':GL===-2?'Para empezar':GEN[GL].n)+'/'+p.n]>=30?'✓ tocada':p.mn?'menor':'mayor'}</span><i>${inK(p.c,p.x?p.x.k:LK,p.mn).map(c=>esc(show(c))).join('&ensp;')}</i></button>`).join('')}`;$('glK').onchange=e=>{LK=+e.target.value;drawGL()}}
-$('gl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=GEN[GL];if(b.dataset.a==='back'){$('gl').hidden=true;$('ideaList').hidden=false;return}if(b.dataset.a==='comp'){const i=GL;crOpen();fresh(i);crKeep();crDraw();return}const p=glP()[b.dataset.p];GLY=scrollY;openPl(p.x?{...p.x,key:'Para empezar/'+p.n}:{t:p.n,key:(g?g.n:'Famosas')+'/'+p.n,k:LK,min:p.mn,bpm:g?g.b:88,pat:g?g.pi:0,sw:g?g.s:0,c:p.c});P.back=4});let GLY=0;
+function drawGL(){if(GL>=1000)return drawFE();const g=GEN[GL],P_=glP();$('gl').innerHTML=`<div class="row"><button data-a="back">Volver</button><h2 class="g" style="font-size:26px">${GL===-1?'Famosas':GL===-2?'Para empezar':esc(g.n)}</h2><select class="sel" id="glK" aria-label="Tono">${MX.map((m,i)=>`<option value="${i}" ${i===LK?'selected':''}>${pretty(nn(m))}</option>`).join('')}</select></div>${g?`<button class="pri" data-a="comp" style="width:100%;margin:10px 0">Componer en ${esc(g.n)}</button>`:'<div style="height:10px"></div>'}${P_.map((p,i)=>`<button class="idea" data-p="${i}"><b>${esc(p.n)}</b><span>${X.best['lib|'+(GL===-1?'Famosas':GL===-2?'Para empezar':GEN[GL].n)+'/'+p.n]>=30?'✓ tocada':p.mn?'menor':'mayor'}</span><i>${inK(p.c,p.x?p.x.k:LK,p.mn).map(c=>esc(show(c))).join('&ensp;')}</i></button>`).join('')}`;$('glK').onchange=e=>{LK=+e.target.value;drawGL()}}
+$('gl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=GEN[GL];if(b.dataset.a==='back'){$('gl').hidden=true;$('ideaList').hidden=false;return}if(GL>=1000)return feClick(b);if(b.dataset.a==='comp'){const i=GL;crOpen();CR.fe=null;fresh(i);crKeep();crDraw();return}const p=glP()[b.dataset.p];GLY=scrollY;openPl(p.x?{...p.x,key:'Para empezar/'+p.n}:{t:p.n,key:(g?g.n:'Famosas')+'/'+p.n,k:LK,min:p.mn,bpm:g?g.b:88,pat:g?g.pi:0,sw:g?g.s:0,c:p.c});P.back=4});let GLY=0;
+
+/* ---------- Sentimientos ---------- */
+// nombre|color|tempo|ritmo|modo|género sugerido|qué la hace sonar así ; debajo, sus progresiones escogidas a mano
+const FEEL=`@Triste|#5b8dff|66|4|1|Balada pop|Acordes menores que caen y no piden volver. En mayor, el cuarto grado se vuelve menor y ahí duele.
+Lo que quedó=1:m 4:m b6: 5:m|Sin respuesta=1:m 5:m b6: 4:m|Despedida=1:madd9 b6:maj7 4:m 1:m|Lluvia adentro=1:m b3: b6: 4:m|Escalones=1:m 5:m 4:m 1:m|La silla vacía=1:m b7: 4:m 4:m|Se apaga=b6:maj7 5:m7 4:m7 1:madd9|Última carta=4:m 1:m b6: 5:m|Se me quiebra=1: 4: 4:m 1:|Sonreír llorando=1:maj7 3:m7 4:maj7 4:m6|Casi=4:maj7 4:m6 1:maj7 6:m7|Nadie llama=6:m 3:m 4: 4:m
+@Melancólico|#7f9bd1|74|4|1|Lo-fi|Menor, pero con acordes de séptima que lo suavizan. Es una tristeza que ya no pelea, que se queda pensando.
+Tarde gris=1:m9 b6:maj7 b3:maj7 b7:6|Ventana=1:m7 5:m7 b6:maj7 4:m9|Café frío=4:m9 b7:6 b3:maj7 b6:maj7|Domingo sin planes=1:m9 4:m9 b6:maj7 b6:maj7|Paso lento=1:m 1:mMaj7 1:m7 1:m6|Noviembre=b6:maj7 b7:6 5:m7 1:m9|Hoja seca=1:madd9 b3:maj7 b6:maj7 4:m7|Mirada perdida=6:m9 4:maj7 3:m7 2:m9|Calle mojada=2:m9 3:m7 6:m9 4:maj7|Luz de tarde=4:maj7 3:m7 6:m9 1:maj7|Espera=1:maj7 3:m7 6:m7 2:m9
+@Nostálgico|#e0a45c|82|1|0|Indie|Empieza con luz y pide prestado un acorde de su lado menor. Eso suena a recuerdo bonito que ya pasó.
+Foto vieja=1: 3: 4: 4:m|Casa de la abuela=1: 1:maj7 1:7 4: 4:m 1:|Verano que fue=4:maj7 4:m7 3:m7 6:m7|Cinta de casete=1:maj7 1:7 4:maj7 4:m6|Volver al barrio=1: b7: 4: 4:m|Te recuerdo=1:add9 3:m7 4:maj7 4:m6|Primer amor=4: 4:m 1: 6:m|Lo que fuimos=4:maj7 3:7 6:m7 1:7|Aquellos días=1:m b3: b7: b6:|Película vieja=1:m7 4:m7 b7:7 b3:maj7|El tren=b6:maj7 b7: 1:m b3:|Cartas=1:madd9 b7:add9 b6:maj7 b3:add9
+@Despecho|#ff5470|96|5|1|Bachata|Menor con un quinto grado que exige volver. Esa tensión que insiste es el reclamo.
+Me las pagas=1:m 4:m 5:7 1:m|Otra copa=1:m b7: b6: 5:7|Te vi con otro=4:m 1:m 5:7 1:m|No vuelvas=1:m b6: 4:m 5:7|Cantina=1:m6 4:m6 5:7b9 1:m|Orgullo=4:m b7: b3: 5:7|A gritos=1:m 1:m 5:7 5:7|Se acabó=b6: 5:7 1:m 1:m|Que te vaya bien=1: 6:7 2:m 5:7|Por tu culpa=1: 1:7 4: 4:m|Ya para qué=6:m 4: 1: 5:7|Brindo=4: 5:7 3:m 6:m
+@Solitario|#6f7f9c|62|0|1|Indie|Pocos acordes y mucho aire. Al no moverse casi, se siente el espacio vacío.
+Cuarto vacío=1:madd9 1:madd9 b6:maj7 b6:maj7|Tres de la mañana=1:m9 4:m9|Nadie en la calle=1:sus2 1:m b6:maj7 1:sus2|Eco=1:m 5:m|Isla=1:madd9 4:m7|Luz encendida=1:m7 b6:maj7|Distancia=1:m b7:sus2 b6:maj7 b6:maj7|Banca del parque=1:add9 4:maj7|Habitación=6:m9 4:maj7|Buzón de voz=4:maj7 1:add9|Lejos de casa=1:add9 1:add9 4:sus2 4:sus2
+@Alegre|#ffd23f|118|2|0|Pop|Casi todo mayor, movimientos cortos entre casa, cuarto y quinto, y un ritmo que no se sienta.
+Sol de frente=1: 4: 5: 4:|Domingo en familia=1: 4: 1: 5:|Silbando=1: 5: 4: 5:|Fiesta en la cuadra=1: 4: 5:7 1:|Buenas noticias=1: 6:m 4: 5:|Bicicleta=1:add9 4:add9 1:add9 5:|Carcajada=1: 2:m 4: 5:|Vacaciones=1:6 4:6 5:7 1:6|Fiesta en menor=1:m7 4:7 b7: b3:|Carnaval=b3: b7: 1:m 5:7|Sabor=1:m7 4:9|Tambores=1:m b3: b7: 4:
+@Eufórico|#ff8a3d|126|2|0|Trance|Arranca lejos de casa y sube escalón por escalón. Cuando por fin llega, explota.
+Manos arriba=4: 5: 6:m 1:|Explota=4: 1: 5: 6:m|Gol=b6: b7: 1: 1:|Subida=2:m 4: 5: 5:|Saltando=1: 5: 2:m 4:|Último coro=4: 5: 1: 1:|Cielo abierto=4:add9 5: 1:add9 5:|Fuegos artificiales=1: 4: 6:m 5:|Noche grande=b6: b7: 1:m b3:|Drop=b6: b3: b7: 1:m|Corriendo=4:m b6: b7: b7:|Luces=1:m b6: b3: b7:
+@Esperanzador|#7be08a|84|1|0|Balada power|Sale de un acorde menor y va hacia la luz. Termina abierto, como diciendo que falta lo mejor.
+Amanece=6:m 4: 1: 5:|Otra vez de pie=4: 1: 5: 6:m|Va a salir bien=1: 5: 6:m 4:|Paso a paso=1: 2:m 3:m 4:|Semilla=4:add9 5:sus4 6:m7 1:add9|Respira=2:m7 4: 1: 5:|Puerta abierta=1:add9 5:sus4 4:add9 1:add9|Después de la lluvia=6:m 5: 4: 1:|Luz al final=1:m b6: b7: 1:|Salir del hueco=1:m b7: b3: b6:|Levantarse=4:m b7: b3: b3:|Faro=b6: b7: b3: b3:
+@Tranquilo|#6fd6c4|72|4|0|Nueva trova|Acordes abiertos que se mecen sin tensión. Nada empuja, nada urge.
+Hamaca=1:maj7 4:maj7|Respirar=1:add9 4:sus2 1:add9 4:sus2|Mañana lenta=1:maj7 2:m7 1:maj7 4:maj7|Río=1:add9 5:sus4 4:add9 4:add9|Nube=4:maj7 1:maj7|Té caliente=1:6/9 4:maj9|Brisa=1:maj9 3:m7 4:maj9 4:maj9|Orilla=1:sus2 1: 4:sus2 1:|Noche quieta=1:m7 b7:add9|Fogata=1:madd9 b3:add9|Luna quieta=1:m9 b6:maj9|Penumbra=1:m11 b7:6
+@Tierno|#ffb3c1|70|4|0|Balada pop|Mayor y suave, con pasos pequeños y siempre cerca de casa. Suena a cuidar a alguien.
+Canción de cuna=1: 3:m 4: 1:|Te cuido=1:add9 6:m7 4:add9 5:sus4|Manitas=1: 1:maj7 4: 1:|Abrazo=1: 5: 4: 1:|En voz baja=1:add9 3:m7 4:maj7 1:add9|Siempre=4: 3:m7 2:m7 1:|Dormida=1:maj7 4: 1:maj7 5:sus4|Gracias=1: 4: 2:m7 5:7|Consuelo=1:madd9 b3: b6: b3:|Nana menor=1:m b7: b6: b3:|Aquí estoy=1:madd9 b7:add9 b3:add9 b6:maj7|Cobija=b6:maj7 b3: b7: b3:
+@Enamorado|#ff7aa8|78|5|0|R&B y neo soul|Acordes de séptima mayor y vueltas que siempre regresan a casa. Dulce, redondo y con ganas.
+Primera cita=1:maj7 6:m7 2:m7 5:7|Mariposas=2:m9 5:13 1:maj9 1:maj9|Baile lento=1:maj9 3:m7 4:maj7 5:9sus4|Te quiero=4:maj7 3:m7 2:m7 1:maj7|Cerquita=1:maj7 1:7 4:maj7 5:7|Beso=4:maj9 5:13 3:m7 6:m9|Contigo=1:add9 5: 6:m7 4:maj7|Serenata=1:6 b3:dim7 2:m7 5:7|Miradas=1:m9 4:m9 b7:13 b3:maj9|Bolero de noche=1:m6 4:m6 5:7b9 1:m6|Secreto=1:m9 b6:maj7 2:m7b5 5:7b9|Pide un deseo=b6:maj7 b7:6 1:m9 b3:maj7
+@Sensual|#d0486f|76|6|1|R&B y neo soul|Menor con novenas y pocos cambios. Se queda dando vueltas en el mismo sitio, sin afán.
+Luz baja=1:m9 4:9|Despacio=1:m9 b6:maj7 4:m9 5:7#9|Perfume=1:m9 b3:maj9 4:m9 b7:13|Seda=1:m11 4:13|Cerca del oído=4:m9 1:m9|Piel=1:m9 b7:9 b6:maj7 5:7#9|Madrugada=1:m7 2:m7 b3:maj7 2:m7|Humo=1:m9 5:m9 4:m9 4:m9|Terciopelo=2:m9 5:13|Vino=4:maj9 3:7#9 6:m9 1:9|Cadera=1:maj9 4:9|Suspiro=6:m9 5:m9 4:maj9 3:7#9
+@Ambiguo|#a9a4e8|84|4|0|Indie|No se deja decidir: le falta la nota que dice si es alegre o triste, o cambia de una a otra.
+Dos caras=1: 1:m 4: 4:m|Ni sí ni no=1:sus2 4:sus2|Flotando=1:sus4 b7:sus2 4:sus2 1:sus4|Sin casa=4:maj7 5:6 4:maj7 6:m7|Quién sabe=2:m7 4:maj7 2:m7 5:sus4|Puede ser=1:sus2 6:m7 4:sus2 5:sus4|Media luz=6:m9 1:maj9|Espejo=1:maj7 b3:maj7 4:maj7 2:m7|A medias=1:sus2 b6:maj7 b7:6 b6:maj7|Cambio de idea=1:m 1: 4:m 4:|Entre dos=1:m7 b3:maj7|Duda=b6:maj7 b7:6 b6:maj7 b7:6
+@Agridulce|#f0c36a|88|1|0|Pop|Luz y sombra en la misma vuelta. Sonríe, y un acorde después se le nubla la cara.
+Reír y llorar=1: 4:m|Buenos recuerdos=1:add9 6:m7 4:maj7 4:m6|Aeropuerto=4: 5: 6:m 3:m|Último baile=1: 5:m7 4: 4:m|Graduación=4:add9 1: 3:m 6:m|Te dejo ir=1:maj7 5: 6:m7 4:m6|A pesar de todo=6:m7 1: 4: 4:m|Casi feliz=1: 3:m 4:m 1:|Lado bueno=1:m b3: 4: b6:|Con cariño=1:m9 b3:add9 b7: 4:|Valió la pena=b6:maj7 b3: 1:m b7:|Fin de fiesta=1:m b7: 4:7 b6:maj7
+@Soñador|#9fd0ff|80|4|0|Dream pop|Acordes de séptima mayor que saltan a sitios lejanos. Pierdes el piso, pero suave.
+Astronauta=1:maj7 b6:maj7|Flotar=1:maj7 b3:maj7 b6:maj7 4:maj7|Nubes=4:maj7#11 1:maj7|Luciérnagas=1:maj7 3:maj7 4:maj7 4:m6|Bajo el agua=4:maj9 1:maj9 6:m9 3:m7|Despertar=1:maj7 2:9 4:maj7 1:maj7|Carrusel=1:add9 b7:add9 4:add9 1:add9|Cámara lenta=4:maj9 2:m9 1:maj9 1:maj9|Sonámbulo=1:m9 b6:maj7#11|Marea=b6:maj9 b3:maj9 1:m9 b7:add9|Estrellas=b6:maj7 b7:6 b3:maj7 b3:maj7|Niebla=1:m11 b6:maj9 b3:maj9 b6:maj9
+@Misterioso|#8a6fd6|84|4|1|Cine romántico|Menor con notas raras y pasos de medio tono. Te muestra una puerta, pero no lo que hay detrás.
+Pasillo=1:m 1:mMaj7 1:m7 1:m6|Detective=1:m6 b6:7 5:7 1:m6|Máscara=1:m9 b2:maj7|Huella=1:mMaj7 4:9|Ritual=1:m 4: 1:m b6:|Puerta cerrada=1:m b6:m 1:m 5:7b9|Desierto=1:m b2: b3: b2:|Sin testigos=1:m11 b3:m11|Acertijo=1:maj7 b2:maj7|Espejismo=1: b2: b3: b2:|Truco=1:maj7 b6:7|Reloj de arena=1:6 #4:m7b5 4:m6 1:6
+@Oscuro|#5a4a78|72|0|1|Trap oscuro|Menor sobre menor, y el segundo grado bajado a medio tono de casa. Pesa y no deja entrar luz.
+Sótano=1:m b2: 1:m b2:|Cuervo=1:m 4:m b2: 1:m|Sombra=1:m b6:m|Sin luna=1:m b3: b2: 1:m|Abismo=1:m 5:m 4:m b2:|Caverna=1:m b6: 5:m b2:|Ceniza=1:madd9 b6:m 5:m 4:m|Veneno=1:m9 b2:maj7 4:m9 1:m9
+@Tenso|#e8ff5a|104|2|1|Terror y suspenso|Acordes con notas que chocan y piden salida. Casi nunca se la da.
+Cuenta regresiva=1:m 5:7b9 1:m 5:7b9|Te siguen=1:m b2: 5:7b9 1:m|Reloj=1:m 2:m7b5 5:7b9 5:7b9|Cable rojo=1:dim7 5:7b9|Escape=4:m b2: 5:7 5:7b9|Vértigo=1:m #4:dim7 5:7b9 1:m|Insomnio=1:mMaj7 1:dim7 1:mMaj7 5:7b13|Nervios=1:m 7:dim7 1:m 2:m7b5
+@Rabioso|#ff3b2f|144|2|1|Metal|Quintas peladas, sin adorno, y golpes a medio tono de casa. Tócalas fuerte y apagando con la palma.
+Puño=1:5 b2:5 1:5 b7:5|Portazo=1:5 b3:5 4:5 b6:5|Grito=1:5 b6:5 b7:5 b2:5|Ya no más=1:5 4:5 b3:5 b2:5|Candela=1:m b2: b7: 1:m|Motor=1:5 1:5 b7:5 b6:5|Romper todo=1:5 #4:5 4:5 b3:5|Frente en alto=1:m b7: b6: 5:
+@Épico|#ffc14d|84|0|1|Cine épico|Acordes grandes y simples que suben por los escalones seis y siete hasta casa. Suena a algo más grande que tú.
+Batalla=1:m b6: b3: b7:|Estandarte=1:m b7: b6: b7:|Montaña=b6: b7: 1:m 1:m|Juramento=1:m b3: b7: 4:|Última carga=4:m b6: b7: 1:m|Leyenda=1:m 5:m b6: b7:|Caída del rey=1:m b6: 4:m 5:|Trono=1:m b7: 4:m b6:|Victoria=b6: b7: 1: 1:|Amanecer del héroe=1: b6: b7: 1:|Regreso=1: 5: b7: 4:|Portal=1: b3: b7: 4:|Corona=1: b6: 4:m 1:`;
+const FE=[];FEEL.split('\n').forEach(l=>{if(l[0]==='@'){const[n,hex,b,pt,m,g,d]=l.slice(1).split('|');FE.push({n,hex,b:+b,pat:+pt,m:+m,g:Math.max(0,GEN.findIndex(x=>x.n===g)),gn:g,d})}else FE[FE.length-1].P=rd(l)});
+/* qué progresiones del banco cumplen de verdad con cada sentimiento: se mira la armonía y el tempo del género */
+function facts(p){const c=p.c,n=c.length,mi=q=>/^(m(?!aj)|dim)/.test(q),dm=q=>/^(7|9|13)/.test(q)&&!/sus/.test(q),has=(d,f)=>c.some(x=>x[0]===d&&(!f||f(x[1]))),sh=f=>c.filter(x=>f(x[1])).length/n,big=q=>!mi(q);
+  return{n,c,mn:p.mn,mi,dm,has,big,f:c[0][0],l:c[n-1][0],minr:sh(mi),rich:c.reduce((a,x)=>a+Q[x[1]][0].length,0)/n,mj7:sh(q=>/^(maj|6)/.test(q)),nin:sh(q=>/9|11|13/.test(q)&&!/7[b#]9|add/.test(q)),pw:sh(q=>q==='5'),sus:sh(q=>/sus/.test(q)),
+  un:new Set(c.map(x=>x[0]+BAS(x[1]))).size,ivm:!p.mn&&has(5,mi),b2:has(1),dom:has(7,dm)||p.mn&&has(7,q=>q===''),anyd:c.some(x=>dm(x[1])),rare:c.some(x=>/dim|aug|b9|m7b5|mMaj|b13/.test(x[1])),bor:!p.mn&&(has(3,big)||has(8,big)||has(10,big)),dor:p.mn&&has(5,big),far:c.some(x=>mi(x[1])&&[1,3,6,8,10,11].includes(x[0])),chr:c.some(x=>[1,6].includes(x[0]))}}
+const FIES=/Dancehall|Funk|Amapiano|Afro house|Soca|Dembow|Salsa|Timba|Merengue|Ska|Champeta|Surf|Afrobeat/;
+const RULE={
+Triste:(x,g)=>g.b<=112&&!FIES.test(g.n)&&!x.pw&&!x.b2&&!x.rare&&!x.far&&(x.mn?!x.dom&&!x.dor&&x.minr>=.5&&x.rich<=4&&x.un>2&&x.l!==10&&(x.has(5,x.mi)||x.has(7,x.mi)):x.ivm&&!x.bor&&!x.anyd),
+'Melancólico':(x,g)=>g.b<=125&&!x.b2&&!x.dom&&!x.far&&!x.chr&&x.rich>=3.75&&(x.mn?!x.dor&&x.mj7>=.25&&x.un>2:!x.ivm&&!x.bor&&!x.anyd&&x.minr>=.5&&x.has(9)),
+'Nostálgico':(x,g)=>g.b<=140&&!x.b2&&!x.pw&&!x.rare&&!x.far&&(!x.mn&&(x.ivm||x.has(4,x.big)&&x.has(5))||x.mn&&x.has(3)&&x.has(10)&&x.has(8)&&x.rich>=3.75&&!x.dom),
+Despecho:(x,g)=>!x.pw&&!x.b2&&!x.far&&!x.chr&&/Latino|Urbano|Pop/.test(g.f)&&(x.mn?x.dom&&(x.has(5,x.mi)||x.has(8)):x.rich<=3.8&&x.has(7,x.dm)&&(x.f===9||x.ivm||x.has(9,x.dm))),
+Solitario:(x,g)=>g.b<=126&&!FIES.test(g.n)&&!x.chr&&x.un<=2&&!x.pw&&!x.anyd&&!x.b2&&!x.far&&!x.rare&&!x.dor&&(x.mn||x.has(9)),
+Alegre:(x,g)=>!x.mn&&g.b>=84&&x.minr<=.26&&!x.ivm&&!x.bor&&!x.rare&&!x.chr&&!x.pw&&x.rich<=3.8&&x.has(0)&&!x.has(4,x.big)&&!x.has(9,x.big)&&!x.has(2,x.big),
+'Eufórico':(x,g)=>g.b>=108&&!x.pw&&!x.rare&&!x.ivm&&!x.b2&&x.rich<=3.5&&!x.anyd&&([5,8].includes(x.f)&&(x.has(7,x.big)||x.has(10))||x.mn&&x.l===10&&x.has(8)&&x.has(3)),
+Esperanzador:(x,g)=>!x.mn&&g.b<=140&&!x.ivm&&!x.bor&&!x.anyd&&!x.rare&&!x.pw&&!x.chr&&x.rich<=3.8&&x.has(9,x.mi)&&x.has(0)&&x.has(5)&&[5,7,0].includes(x.l),
+Tranquilo:(x,g)=>!x.mn&&g.b<=100&&!x.ivm&&!x.bor&&!x.anyd&&!x.rare&&!x.pw&&!x.chr&&x.mj7+x.nin+x.sus>=.6&&x.minr<=.5&&x.has(0),
+Tierno:(x,g)=>!x.mn&&g.b<=100&&!x.ivm&&!x.bor&&!x.rare&&!x.pw&&!x.chr&&/Pop|soul|cine/.test(g.f)&&!FIES.test(g.n)&&g.n!=='Metal'&&x.f!==9&&x.minr<=.5&&x.has(0)&&x.has(5)&&!x.has(4,x.big)&&!x.has(9,x.big)&&!x.has(5,x.dm)&&!x.has(0,x.dm),
+Enamorado:(x,g)=>!x.mn&&g.b<=126&&!x.ivm&&!x.bor&&!x.pw&&!x.chr&&x.rich>=3.8&&x.has(0,x.big)&&x.has(2,x.mi)&&x.has(7),
+Sensual:(x,g)=>x.mn&&g.b<=122&&!x.pw&&!x.b2&&!x.far&&!/Jazz|Pop/.test(g.f)&&x.rich>=4.3&&x.nin>=.5,
+Ambiguo:(x,g)=>!x.pw&&!x.b2&&!x.rare&&(x.sus>=.5||!x.has(0)&&!x.anyd&&!x.ivm&&x.rich>=3.75||x.has(0,x.mi)&&x.has(0,q=>x.big(q)&&!/5|sus/.test(q))),
+Agridulce:(x,g)=>!x.mn&&!x.pw&&!x.b2&&!x.rare&&!x.far&&!x.bor&&(x.ivm&&x.has(0)||!x.anyd&&x.has(9,x.mi)&&x.has(4,x.mi)&&x.has(5)&&x.rich<=3.8),
+'Soñador':(x,g)=>!x.pw&&!x.dom&&!x.rare&&g.b<=126&&x.mj7>=.5&&(x.c.some(y=>/#11/.test(y[1]))||x.bor&&x.rich>=4||!x.mn&&!x.anyd&&x.f===5&&x.nin>=.5||x.mn&&x.has(8)&&x.has(3)&&x.rich>=4),
+Misterioso:(x,g)=>x.mn&&!/Latino/.test(g.f)&&!x.pw&&(x.c.some(y=>/mMaj|m6|m11/.test(y[1]))||x.far||x.b2&&x.rich>=3.75)&&!x.c.some(y=>/dim7/.test(y[1])),
+Oscuro:(x,g)=>x.mn&&!x.pw&&!x.dor&&!x.has(3,x.big)&&(x.b2&&!x.dom||x.far&&x.minr>=.75||x.minr>=.75&&x.has(7,x.mi)&&x.rich<=3.5&&/Urbano|cine|Electr/.test(g.f)),
+Tenso:(x,g)=>!x.pw&&(x.mn||!x.mj7)&&(x.c.filter(y=>/dim|aug|b9|m7b5|b13/.test(y[1])).length/x.n>=.5&&x.l!==0||x.b2&&x.dom&&x.mn&&x.l!==0),
+Rabioso:(x,g)=>g.b>=100&&(x.pw>=.75||x.mn&&x.b2&&x.rich<=3.3&&/Metal|Grunge|Drill|Trap|Punk|Dembow|Drum/.test(g.n))||x.pw>=.75&&x.b2,
+'Épico':(x,g)=>!x.pw&&!x.rare&&!x.anyd&&!x.b2&&!x.far&&!x.ivm&&x.rich<=3.3&&x.has(8,x.big)&&x.has(10,x.big)&&x.has(0)&&/Pop|cine|Electr/.test(g.f)&&!FIES.test(g.n)};
+const pid=p=>p.c.map(x=>x.join('')).join(' '),feB={};
+function feBank(n){if(feB[n])return feB[n];const f=FE.find(x=>x.n===n),seen=new Set(f.P.map(pid)),by=GEN.map((g,i)=>g.P.filter(p=>p.c.length<=8&&RULE[n](facts(p),g)).map(p=>({...p,g:i})));return feB[n]={f,by,mix:(()=>{const o=[];for(let k=0;by.some(l=>l[k]);k++)by.forEach(l=>{const p=l[k];if(p&&!seen.has(pid(p))){seen.add(pid(p));o.push(p)}});return o})()}}
+const pool=(g,m)=>{if(!CR||!CR.fe)return g.P.filter(p=>p.mn===m);const b=feBank(CR.fe),a=b.by[GEN.indexOf(g)].filter(p=>p.mn===m),s=new Set(a.map(pid));return a.concat(b.f.P.filter(p=>p.mn===m&&!s.has(pid(p))))};
+const orb=h=>`<i class="orb" style="--h:${h}"></i>`;
+const feHTML=()=>`<h1 style="font-size:32px;margin:22px 0 10px">¿Qué quieres sentir?</h1><div class="fes">${FE.map((f,i)=>`<button data-f="${i}">${orb(f.hex)}${f.n}</button>`).join('')}</div>`;
+let feGi=-1,feN=30;const feI=()=>GL-1000,feList=()=>{const b=feBank(FE[feI()].n);return feGi<0?b.f.P.concat(b.mix):b.by[feGi]};
+const modeTag=p=>p.c.every(x=>/^(5|sus)/.test(x[1]))?'abierta':p.mn?'menor':'mayor';
+function drawFE(){const f=FE[feI()],b=feBank(f.n),l=feList();$('gl').innerHTML=`<div class="row"><button data-a="back">Volver</button><h2 class="g" style="font-size:26px;display:flex;align-items:center;gap:8px">${orb(f.hex)}${f.n}</h2><select class="sel" id="glK" aria-label="Tono">${MX.map((m,i)=>`<option value="${i}" ${i===LK?'selected':''}>${pretty(nn(m))}</option>`).join('')}</select></div>
+<p style="margin:12px 2px;font-size:18px;line-height:1.35">${f.d}</p><button class="pri" data-a="feco" style="width:100%;margin-bottom:8px">Componer algo ${f.n.toLowerCase().replace('despecho','de despecho')}</button>
+<select class="sel" id="feG" aria-label="Género" style="width:100%;margin-bottom:12px"><option value="-1">Todos los géneros</option>${GEN.map((g,i)=>b.by[i].length?`<option value="${i}" ${i===feGi?'selected':''}>${esc(g.n)} (${b.by[i].length})</option>`:'').join('')}</select>
+${l.slice(0,feN).map((p,i)=>`<button class="idea" data-p="${i}"><b>${esc(p.g==null?p.n:/^Original \d/.test(p.n)?p.n.replace('Original','Idea'):p.n)}</b><span>${X.best['lib|'+feKey(p)]>=30?'✓ tocada':(p.g!=null&&feGi<0?esc(GEN[p.g].n)+', ':'')+modeTag(p)}</span><i>${inK(p.c,LK,p.mn).map(c=>esc(show(c))).join('&ensp;')}</i></button>`).join('')}${l.length>feN?`<button data-a="mas" style="width:100%">Ver más (${l.length-feN})</button>`:''}`;
+  $('glK').onchange=e=>{LK=+e.target.value;drawGL()};$('feG').onchange=e=>{feGi=+e.target.value;feN=30;drawGL()}}
+const feKey=p=>p.g==null?FE[feI()].n+'/'+p.n:GEN[p.g].n+'/'+p.n;
+function feOpen(i){feGi=-1;feN=30;openGL(1000+i);scrollTo(0,0)}
+function feClick(b){const f=FE[feI()],d=b.dataset;if(d.a==='mas'){feN+=40;return drawGL()}
+  if(d.a==='feco'){const g=feGi<0?f.g:feGi;crOpen();CR.fe=f.n;CR.k=LK;fresh(g);crKeep();return crDraw()}
+  const p=feList()[d.p],g=GEN[p.g];if(!p)return;GLY=scrollY;openPl({t:p.n,key:feKey(p),k:LK,min:p.mn,bpm:g?g.b:f.b,pat:g?g.pi:f.pat,sw:g?g.s:0,c:p.c});P.back=4}
 
 /* ---------- Canciones ---------- */
 const DEMO={id:'demo',title:'Copia de contacto (ejemplo)',demo:1,cap:0,tr:0,bpm:76,text:`Estrofa
